@@ -20,7 +20,7 @@ public class CustomCommandBootstrapper implements PluginBootstrap {
 		pluginMeta = context.getPluginMeta();
 		dataDirectory = context.getDataDirectory();
 		pluginsDirectory = context.getPluginSource();
-		fileLog = new FileLog(logger, dataDirectory.toFile());
+		fileLog = new FileLog(logger, dataDirectory.resolve("logs").toFile());
 		
 		CommandComponents.registerDefaultArgumentTypes();
 		Executions.registerDefaultExecutions();
