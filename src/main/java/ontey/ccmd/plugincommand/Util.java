@@ -55,7 +55,7 @@ class Util {
 			if(!section.enabled())
 				continue;
 			
-			var permission = section.permission();
+			var permission = section.permissionOrDefault();
 			var child = Arg.literal(section.name())
 			  .requires(source -> permission == null || source.getSender().hasPermission(permission))
 			  .executes(ctx -> {
