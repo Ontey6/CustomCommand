@@ -10,6 +10,7 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import ontey.api.command.argument.Arg;
 import ontey.api.command.registry.CommandRegistry;
 import ontey.api.lambda.ThrowingRunnable;
+import ontey.ccmd.Main;
 import ontey.ccmd.command.context.ParseContext;
 import org.bukkit.Bukkit;
 import org.bukkit.command.BlockCommandSender;
@@ -34,7 +35,7 @@ public record CommandExecution(@NonNull List<@NonNull String> commands, boolean 
 		return ctx -> {
 			var globalScheduler = Bukkit.getServer().getGlobalRegionScheduler();
 			var regionScheduler = Bukkit.getServer().getRegionScheduler();
-			var papiOwner = ctx.getSource().getExecutor() instanceof Player player ? player : null;
+			var papiOwner = ctx.getSource().getExecutor() instanceof Player player && Main.isPlaceholderApiEnabled() ? player : null;
 			
 			if(runAsConsole) {
 				var sender = Bukkit.getConsoleSender();
