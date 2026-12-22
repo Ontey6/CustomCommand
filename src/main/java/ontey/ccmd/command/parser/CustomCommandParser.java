@@ -59,6 +59,10 @@ public class CustomCommandParser {
 			assert childSection != null;
 			
 			var childValues = CustomCommandConfig.deserialize(childContext, childSection, childPrefixLength);
+			
+			if(!childValues.enabled())
+				continue;
+			
 			var childComponent = CommandComponents.parseCommandComponent(childContext, childSection);
 			var child = new CommandSection(parent.root(), base, childValues, childComponent);
 			var childChildren = parseChildren(childContext, childSection, child);
