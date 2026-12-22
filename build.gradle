@@ -4,8 +4,10 @@ plugins {
    id("io.papermc.paperweight.userdev") version "2.0.0-beta.23"
 }
 
-group = "com.ontey"
-version = "2.4.4"
+allprojects {
+   group = "ontey"
+   version = "2.4.5"
+}
 
 repositories {
    mavenCentral()
@@ -35,6 +37,9 @@ tasks.shadowJar {
 dependencies {
    paperweight.paperDevBundle("26.3.build.+")
 
+   // API
+   implementation(project(":api"))
+
    // OnteyAPI
    implementation("com.github.Ontey6.OnteyAPI:paper:2.3:all")
 
@@ -52,8 +57,14 @@ dependencies {
    // MiniPlaceholders
    compileOnly("io.github.miniplaceholders:miniplaceholders-api:3.2.0")
 
-   // bStats
+   // bStats bukkit
    implementation("org.bstats:bstats-bukkit:3.2.1")
+
+   // ccmd-toast
+   implementation("fyi.pauli:api:1.1.6")
+
+   // updater-api
+   compileOnly("dev.paperstream:updater-api:1.10.0")
 }
 
 def targetJavaVersion = 25

@@ -6,6 +6,8 @@ import io.papermc.paper.command.brigadier.CommandSourceStack;
 
 public class RootCustomCommandNode extends RootCommandNode<CommandSourceStack> {
 	
+	/// Bridge method for paper brigadier
+	
 	public LiteralCommandNode<CommandSourceStack> toLiteral() {
 		LiteralCommandNode<CommandSourceStack> literal = new LiteralCommandNode<>("", null, _ -> true, null, null, false);
 		

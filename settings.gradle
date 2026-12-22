@@ -1,1 +1,4 @@
 rootProject.name = 'CustomCommand'
+
+includeBuild("C:\\Users\\klett\\IdeaProjects\\ccmd-toast")
+include 'api'

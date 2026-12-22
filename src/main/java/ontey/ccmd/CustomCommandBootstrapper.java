@@ -9,6 +9,8 @@ import ontey.ccmd.command.execution.Executions;
 import ontey.ccmd.command.registry.CustomCommandRegistry;
 import ontey.ccmd.command.requirement.Requirements;
 import ontey.ccmd.command.suggestion.Suggestions;
+import fyi.pauli.opentoast.ToastProvider;
+import ontey.ccmd.toast.ToastProviderType;
 
 import static ontey.ccmd.shared.SharedConstants.*;
 
@@ -27,6 +29,6 @@ public class CustomCommandBootstrapper implements PluginBootstrap {
 		Requirements.registerDefaultRequirements();
 		Suggestions.registerDefaultSuggestions();
 		
-		CustomCommandRegistry.registerCustomCommands(context.getLifecycleManager(), false); //TODO add config toggle
+		CustomCommandRegistry.registerCommands(context.getLifecycleManager(), false); //TODO add config toggle
 	}
 }

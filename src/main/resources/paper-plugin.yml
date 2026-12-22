@@ -1,5 +1,5 @@
 name: CustomCommand
-version: '2.4.4'
+version: '2.4.5'
 main: ontey.ccmd.Main
 api-version: '1.21'
 authors: [ Ontey ]
@@ -10,6 +10,9 @@ folia-supported: true
 dependencies:
   server:
     PlaceholderAPI:
+      load: OMIT
+      required: false
+    MiniPlaceholders:
       load: OMIT
       required: false
 
@@ -24,6 +27,12 @@ permissions:
       ccmd.command.custom-command.commands: true
       ccmd.command.custom-command.command: true
       ccmd.command.custom-command.reload: true
+      ccmd.command.custom-command.unload: true
+      ccmd.command.custom-command.load: true
       ccmd.command.custom-command.cooldowns: true
       ccmd.command.custom-command.cooldownless: true
       ccmd.command.custom-command.version: true
+      ccmd.command.custom-command.feature: true
+  ccmd.admin:
+    default: op
+    description: 'See runtime debug like running a command that doesn''t exist'

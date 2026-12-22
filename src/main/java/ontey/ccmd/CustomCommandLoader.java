@@ -14,6 +14,7 @@ public class CustomCommandLoader implements PluginLoader {
 	public void classloader(@NonNull PluginClasspathBuilder classpathBuilder) {
 		MavenLibraryResolver resolver = new MavenLibraryResolver();
 		resolver.addDependency(new Dependency(new DefaultArtifact("org.graalvm.js:js-language:25.0.3"), null));
+		resolver.addDependency(new Dependency(new DefaultArtifact("dev.paperstream:updater-api:1.10.0"), null));
 		resolver.addRepository(new RemoteRepository.Builder("paper", "default", MavenLibraryResolver.MAVEN_CENTRAL_DEFAULT_MIRROR).build());
 		
 		classpathBuilder.addLibrary(resolver);

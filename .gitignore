@@ -115,3 +115,5 @@ runs/
 
 # CustomCommand
 TODO.md
+.mcp.json
+.claude/

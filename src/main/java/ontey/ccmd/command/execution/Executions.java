@@ -94,7 +94,7 @@ public final class Executions {
 			
 			BossBar.Overlay overlay = section.getEnum("overlay", BossBar.Overlay.class, BossBar.Overlay.PROGRESS);
 			Set<BossBar.Flag> flags = new HashSet<>(section.getEnumList("flags", BossBar.Flag.class));
-			long stayTicks = section.getLong("stay-ticks");
+			long stayTicks = section.getLong("stay-ticks", -1L);
 			boolean broadcast = section.getBoolean("broadcast", false);
 			
 			return new BossBarExecution(rawName, progress, color, overlay, flags, stayTicks, broadcast);

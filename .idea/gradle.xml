@@ -4,10 +4,25 @@
   <component name="GradleSettings">
     <option name="linkedExternalProjectsSettings">
       <GradleProjectSettings>
+        <compositeConfiguration>
+          <compositeBuild compositeDefinitionSource="SCRIPT">
+            <builds>
+              <build path="$PROJECT_DIR$/../ccmd-toast" name="ccmd-toast">
+                <projects>
+                  <project path="$PROJECT_DIR$/../ccmd-toast" />
+                  <project path="$PROJECT_DIR$/../ccmd-toast/api" />
+                </projects>
+              </build>
+            </builds>
+          </compositeBuild>
+        </compositeConfiguration>
         <option name="externalProjectPath" value="$PROJECT_DIR$" />
         <option name="modules">
           <set>
             <option value="$PROJECT_DIR$" />
+            <option value="$PROJECT_DIR$/api" />
+            <option value="$PROJECT_DIR$/../ccmd-toast" />
+            <option value="$PROJECT_DIR$/../ccmd-toast/api" />
           </set>
         </option>
         <option name="resolveExternalAnnotations" value="true" />

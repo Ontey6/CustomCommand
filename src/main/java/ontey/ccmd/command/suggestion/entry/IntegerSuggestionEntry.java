@@ -1,6 +1,5 @@
 package ontey.ccmd.command.suggestion.entry;
 
-import com.mojang.brigadier.LiteralMessage;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import lombok.NonNull;
 import org.jetbrains.annotations.Nullable;
@@ -12,7 +11,7 @@ record IntegerSuggestionEntry(int integer, @Nullable String tooltip) implements 
 	@Override
 	public void suggestIn(@NonNull SuggestionsBuilder builder, @Nullable String input) {
 		if(input == null || String.valueOf(integer).startsWith(input))
-			builder.suggest(integer, new LiteralMessage(tooltip));
+			builder.suggest(integer, tooltipMessage());
 	}
 	
 	@Override
@@ -23,7 +22,7 @@ record IntegerSuggestionEntry(int integer, @Nullable String tooltip) implements 
 	@Override
 	public @NonNull Map<String, Object> serialize() {
 		if(tooltip != null)
-			return Map.of("integer", integer, "tooltip", tooltip);
+			return Map.of("value", integer, "tooltip", tooltip);
 		else
 			return Map.of("value", integer);
 	}

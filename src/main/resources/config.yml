@@ -1,1 +1,43 @@
-last-known-version: '2.4'
+toast:
+  # Hosts the toast resource-pack on the server itself, requires a spare port
+  # Only needed for the advanced toast provider
+  self-host:
+    enabled: false
+    # Your server's IP like 'play.myserver.net'
+    # Don't use localhost here, as the IP is queried from the client.
+    # Then the client would try to download it FROM ITS OWN FILES
+    ip: 'YOUR SERVER IP'
+    port: 8765
+    # Whether players need to download the resource pack or they can deny it
+    required: true
+  # The 'default' provider runs without resource-pack, but is very limited:
+  # - Advancement toasts only
+  # - These have an 'Advancement Made!' title
+  # The 'advanced' provider requires players to have the resource-pack,
+  # otherwise they will not see/identify the text on the toasts.
+  provider: default
+
+updater:
+  # Whether the plugin should automatically check for updates on start
+  check-for-updates: true
+  message:
+    # Sends a message to the console when an update is found
+    console: true
+    # Sends admins a message on join when an update was found
+    join: true
+
+permission:
+  # The default permission if none is set
+  # If enabled, you can bypass it by setting it to an empty String ('' or "")
+  # <path>:  The path to the command section with a dot as a separator. Uses the sections' names.
+  #          Literal sections use their literal:
+  # Example: '/hello cruel world' --> 'hello.cruel.world'
+  #          Argument sections use their name/identifier ('argument:<name>')
+  #       2: '/message DerOntey "Hi"' --> 'message.target.message'
+  default-permission:
+    use: false
+    value: 'ccmd.command.<path>'
+
+# Used for upgrading the config easily
+# Usually, you don't want to touch this
+config-version: 1

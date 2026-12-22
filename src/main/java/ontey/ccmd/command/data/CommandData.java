@@ -4,7 +4,7 @@ import lombok.Getter;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
-import ontey.ccmd.command.CommandSectionLike;
+import ontey.ccmd.command.CommandSection;
 import ontey.ccmd.command.CustomCommand;
 import ontey.ccmd.cooldown.Cooldown;
 import ontey.ccmd.cooldown.execution.ExecutionTime;
@@ -20,10 +20,10 @@ import java.util.Map;
 public class CommandData {
 	
 	@NonNull
-	private static final Map<CommandSectionLike, CommandData> data = new HashMap<>();
+	private static final Map<CommandSection, CommandData> data = new HashMap<>();
 	
 	@NonNull
-	private final CommandSectionLike sectionLike;
+	private final CommandSection section;
 	
 	@Nullable
 	private Map<CooldownOwner, ExecutionTime> lastExecutionTimes;
@@ -34,15 +34,15 @@ public class CommandData {
 	
 	@Getter
 	@Setter
-	private CommandSectionLike parent;
+	private CommandSection parent;
 	
 	@NonNull
-	public static Map<CommandSectionLike, CommandData> getData() {
+	public static Map<CommandSection, CommandData> getData() {
 		return Map.copyOf(data);
 	}
 	
 	@NonNull
-	public static CommandData getOrCreateData(@NonNull CommandSectionLike sectionLike) {
+	public static CommandData getOrCreateData(@NonNull CommandSection sectionLike) {
 		return data.computeIfAbsent(sectionLike, CommandData::new);
 	}
 	
@@ -62,17 +62,20 @@ public class CommandData {
 		if(lastExecutionTimes == null)
 			lastExecutionTimes = new HashMap<>();
 		
-		var cooldown = sectionLike.values().cooldown();
+		var cooldown = section.cooldown();
 		
 		if(cooldown != Cooldown.ZERO)
-			lastExecutionTimes.compute(owner, (_, previousExecutionTime) -> previousExecutionTime == null ? ExecutionTime.basic(cooldown) : previousExecutionTime.createNext());
+			lastExecutionTimes.compute(owner,
+			  (_, previousExecutionTime) -> previousExecutionTime == null
+			    ? ExecutionTime.basic(cooldown)
+			    : previousExecutionTime.createNext());
 	}
 	
 	public void setExecutionTime(@NonNull CooldownOwner owner, ExecutionTime executionTime) {
 		if(lastExecutionTimes == null)
 			lastExecutionTimes = new HashMap<>();
 		
-		var cooldown = sectionLike.values().cooldown();
+		var cooldown = section.cooldown();
 		
 		if(cooldown != Cooldown.ZERO)
 			lastExecutionTimes.put(owner, executionTime);

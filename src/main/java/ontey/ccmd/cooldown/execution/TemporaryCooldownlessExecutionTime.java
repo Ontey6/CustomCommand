@@ -2,12 +2,13 @@ package ontey.ccmd.cooldown.execution;
 
 import lombok.NonNull;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
 import java.util.function.Supplier;
 
 record TemporaryCooldownlessExecutionTime(
-  @NonNull Supplier<ExecutionTime> convert) implements CooldownlessExecutionTime {
+  @NonNull Supplier<@Nullable ExecutionTime> convert) implements CooldownlessExecutionTime {
 	
 	@Override
 	public @NonNull String identifier() {
@@ -21,14 +22,19 @@ record TemporaryCooldownlessExecutionTime(
 	
 	@Override
 	public @NotNull Map<String, Object> serialize() {
+		var converted = convert.get();
+		
+		if(converted == null)
+			return Map.of("type", type());
+		
 		return Map.of(
 		  "type", type(),
-		  "convert", convert.get().serialize()
+		  "convert", converted.serialize()
 		);
 	}
 	
 	@Override
-	public @NonNull ExecutionTime createNext() {
+	public @Nullable ExecutionTime createNext() {
 		return convert.get();
 	}
 }

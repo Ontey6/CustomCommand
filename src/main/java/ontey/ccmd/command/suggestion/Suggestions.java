@@ -81,9 +81,7 @@ public final class Suggestions {
 			if(suggestions.contains(null))
 				throw context.newException("Suggestions list contains invalid suggestions");
 			
-			boolean dynamic = baseSection.getBoolean("dynamic");
-			
-			return new ListSuggestion(suggestions, dynamic);
+			return new ListSuggestion(suggestions);
 		});
 	}
 	

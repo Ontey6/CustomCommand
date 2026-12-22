@@ -10,13 +10,14 @@ import ontey.ccmd.util.JavascriptUtil;
 import java.util.function.Function;
 
 import static ontey.api.command.Command.SUCCESS;
+import static ontey.ccmd.util.JavascriptUtil.addBaseToJavascript;
 import static ontey.ccmd.util.JavascriptUtil.addContextToJavascript;
 
 final class ExecutionJavascriptUtil {
 	
-	public static Command<CommandSourceStack> parseJavascript(String code, ParseContext context) {
+	public static Command<CommandSourceStack> parseJavascript(Javascript javascript, String code, ParseContext context) {
 		return ctx -> {
-			Javascript javascript = JavascriptUtil.createBaseJavascript();
+			addBaseToJavascript(javascript);
 			addContextToJavascript(ctx, javascript);
 			
 			try {

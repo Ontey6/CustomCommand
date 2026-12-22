@@ -53,7 +53,7 @@ tempban:
         javascript: |
           () => {
             const Duration = Java.type("java.time.Duration")
-            # Shaded/Relocated library, therefore the 'relocated.ccmd' prefix
+            // Shaded/Relocated library, therefore the 'relocated.ccmd' prefix
             const DurationFormatter = Java.type("relocated.ccmd.ontey.api.util.DurationFormatter")
           
             var ticks = args.get("time") // returns the time in ticks

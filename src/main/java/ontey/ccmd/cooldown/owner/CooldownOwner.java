@@ -9,6 +9,7 @@ import org.bukkit.block.Block;
 import org.bukkit.command.BlockCommandSender;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.ConsoleCommandSender;
+import org.bukkit.command.RemoteConsoleCommandSender;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.Nullable;
@@ -27,7 +28,7 @@ public interface CooldownOwner extends CombinedConfigSerializable {
 		return switch(sender) {
 			case Player player -> CooldownOwner.player(player);
 			case BlockCommandSender blockSender -> CooldownOwner.block(blockSender.getBlock());
-			case ConsoleCommandSender _ -> CooldownOwner.console();
+			case ConsoleCommandSender _, RemoteConsoleCommandSender _ -> CooldownOwner.console();
 			default -> null;
 		};
 	}
@@ -76,10 +77,19 @@ public interface CooldownOwner extends CombinedConfigSerializable {
 					throw new IllegalArgumentException("'world' is not a valid key");
 				}
 				
-				if(!(rawX instanceof Integer x) || !(rawY instanceof Integer y) || !(rawZ instanceof Integer z))
-					throw new IllegalArgumentException("'x', 'y' or 'z' is not an integer");
-				
-				yield new BlockCooldownOwner(worldKey, x, y, z);
+				if(rawX instanceof Integer x && rawY instanceof Integer y && rawZ instanceof Integer z) {
+					yield new BlockCooldownOwner(worldKey, x, y, z);
+				} else {
+					try {
+						var x = Integer.parseInt(String.valueOf(rawX));
+						var y = Integer.parseInt(String.valueOf(rawY));
+						var z = Integer.parseInt(String.valueOf(rawZ));
+						
+						yield new BlockCooldownOwner(worldKey, x, y, z);
+					} catch(NumberFormatException e) {
+						throw new IllegalArgumentException("'x', 'y' or 'z' is not an integer");
+					}
+				}
 			}
 			default -> throw new IllegalArgumentException("'type' doesn't exist or is invalid");
 		};
@@ -109,7 +119,7 @@ public interface CooldownOwner extends CombinedConfigSerializable {
 	
 	@NonNull
 	@Contract(pure = true)
-	Map<String, String> serializeExtraData();
+	Map<String, Object> serializeExtraData();
 	
 	/// @return A string representation of the type that is used for serialization
 	

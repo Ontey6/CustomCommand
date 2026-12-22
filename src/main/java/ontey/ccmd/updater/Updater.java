@@ -17,8 +17,7 @@ import java.net.URI;
 import java.util.concurrent.CompletableFuture;
 
 import static ontey.ccmd.Main.plugin;
-import static ontey.ccmd.shared.SharedConstants.fileLog;
-import static ontey.ccmd.shared.SharedConstants.logger;
+import static ontey.ccmd.shared.SharedConstants.*;
 
 @AutoRegistered
 public class Updater implements Listener {
@@ -34,13 +33,18 @@ public class Updater implements Listener {
 	public static void checkForUpdates() {
 		CompletableFuture.runAsync(() -> {
 			try {
+				if(!config.getBoolean("updater.check-for-updates"))
+					return;
+				
 				Update latest = fetchHangar();
 				
 				String current = plugin.getMeta().getVersion();
-				if(!isUpToDate(current, latest.version())) {
+				if(!isUpToDate(current, latest.version()) && !latest.equals(Updater.latest)) {
 					Updater.latest = latest;
-					logger.warn("An update is available: {}", latest.version());
-					logger.warn("Download it using '/ccmd update'");
+					if(config.getBoolean("updater.message.console")) {
+						logger.warn("An update is available: {}", latest.version());
+						logger.warn("Download it using '/ccmd update'");
+					}
 				}
 			} catch(Exception e) {
 				logger.error("[Updater] Could not check for updates: {}", e.getMessage());
@@ -52,6 +56,7 @@ public class Updater implements Listener {
 	private static Update fetchHangar() throws Exception {
 		String url = "https://hangar.papermc.io/api/v1/projects/" + HANGAR_AUTHOR + "/" + HANGAR_PROJECT + "/versions";
 		HttpURLConnection conn = (HttpURLConnection) URI.create(url).toURL().openConnection();
+		conn.setConnectTimeout(10 * 1000);
 		conn.setRequestProperty("User-Agent", "Ontey/CustomCommand Updater");
 		try(InputStreamReader reader = new InputStreamReader(conn.getInputStream())) {
 			JsonObject root = JsonParser.parseReader(reader).getAsJsonObject();
@@ -74,21 +79,25 @@ public class Updater implements Listener {
 	}
 	
 	private static boolean isUpToDate(String current, String latest) {
-		if(current.equalsIgnoreCase(latest))
-			return true;
+		return current.equals(latest);
 		
-		try {
-			float curr = Float.parseFloat(current);
-			float lat = Float.parseFloat(latest);
-			return curr >= lat;
-		} catch(NumberFormatException _) {
-			return false;
-		}
+		//if(current.equalsIgnoreCase(latest))
+		//	return true;
+		//
+		//try {
+		//	float curr = Float.parseFloat(current);
+		//	float lat = Float.parseFloat(latest);
+		//	return curr >= lat;
+		//} catch(NumberFormatException _) {
+		//	return false;
+		//}
 	}
 	
 	@EventHandler
 	public void onJoin(PlayerJoinEvent event) {
-		if(event.getPlayer().isOp() && latest != null)
+		if(config.getBoolean("updater.message.join")
+		  && event.getPlayer().hasPermission("ccmd.command.custom-command.update")
+		  && latest != null)
 			//noinspection DataFlowIssue
 			event.getPlayer().sendMessage(latest.getUpdaterMessage());
 	}

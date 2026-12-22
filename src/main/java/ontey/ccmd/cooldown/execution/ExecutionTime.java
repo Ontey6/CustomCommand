@@ -7,6 +7,7 @@ import ontey.api.serialization.CombinedConfigSerializable;
 import ontey.ccmd.cooldown.Cooldown;
 import ontey.ccmd.util.DurationUtil;
 import org.jetbrains.annotations.Contract;
+import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Range;
 
 import java.util.Map;
@@ -128,6 +129,6 @@ public interface ExecutionTime extends ComponentLike, CombinedConfigSerializable
 	/// [CooldownlessExecutionTime]s may return `this`.
 	/// There is no guarantee on the class or serializability of the returned [ExecutionTime].
 	
-	@NonNull
+	@Nullable
 	ExecutionTime createNext();
 }

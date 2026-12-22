@@ -1,10 +1,11 @@
 package ontey.ccmd.command.suggestion.entry;
 
+import com.mojang.brigadier.LiteralMessage;
+import com.mojang.brigadier.Message;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import lombok.NonNull;
 import ontey.api.loader.AutoRegistered;
 import ontey.api.serialization.CombinedConfigSerializable;
-import org.graalvm.polyglot.HostAccess;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
@@ -14,7 +15,7 @@ public interface SuggestionEntry extends CombinedConfigSerializable {
 	
 	@Nullable
 	static SuggestionEntry deserialize(@NonNull Map<String, Object> map) {
-		Object value = map.get("integer");
+		Object value = map.get("value");
 		
 		if(value == null)
 			return null;
@@ -54,7 +55,6 @@ public interface SuggestionEntry extends CombinedConfigSerializable {
 	}
 	
 	@NonNull
-	@HostAccess.Export
 	static SuggestionEntry integer(int integer, @Nullable String tooltip) {
 		return new IntegerSuggestionEntry(integer, tooltip);
 	}
@@ -75,4 +75,11 @@ public interface SuggestionEntry extends CombinedConfigSerializable {
 	
 	@Nullable
 	String tooltip();
+	
+	/// @return The tooltip as a brigadier [Message], or null if no tooltip is present
+	
+	@Nullable
+	default Message tooltipMessage() {
+		return tooltip() == null ? null : new LiteralMessage(tooltip());
+	}
 }

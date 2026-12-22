@@ -31,10 +31,19 @@ public final class CommandComponents {
 		
 		if(sectionName.startsWith("literal:") || context.isRoot()) {
 			var name = context.isRoot() ? sectionName : sectionName.substring("literal:".length());
+			var parent = baseSection.getParent();
+			
+			if(parent != null && parent.getSection("argument:" + name) != null)
+				throw context.newException("Found pair of argument and literal with same name");
 			
 			return new LiteralCommandComponent(name, execution, requirement);
 		} else if(sectionName.startsWith("argument:")) {
 			var name = sectionName.substring("argument:".length());
+			var parent = baseSection.getParent();
+			
+			if(parent != null && parent.getSection("literal:" + name) != null)
+				throw context.newException("Found pair of argument and literal with same name");
+			
 			var suggestsSection = baseSection.getSection("suggests");
 			var suggestions = Suggestions.parseSuggestions(context.withSection("suggests"), suggestsSection);
 			
@@ -68,6 +77,11 @@ public final class CommandComponents {
 		} else {
 			throw context.newException("Can't parse command section " + sectionName + " as it starts with neither 'literal:' nor 'argument:'");
 		}
+	}
+	
+	private static void checkCommandName(ParseContext context, String name) {
+		if(!name.matches("[a-z0-9-_]+"))
+			throw context.newException("Name contains illegal characters");
 	}
 	
 	public static void registerDefaultArgumentTypes() {

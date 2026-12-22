@@ -9,6 +9,7 @@ import ontey.ccmd.command.component.LiteralCommandComponent;
 import ontey.ccmd.command.config.CustomCommandConfig;
 import ontey.ccmd.command.context.ParseContext;
 import org.intellij.lang.annotations.MagicConstant;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -25,43 +26,55 @@ public class CustomCommandParser {
 		var context = new ParseContext(baseSection.getName(), true);
 		var values = CustomCommandConfig.deserialize(context, baseSection, 0);
 		var commandComponent = (LiteralCommandComponent) CommandComponents.parseCommandComponent(context, baseSection);
-		var children = parseChildren(context, baseSection);
+		CustomCommand command = new CustomCommand(values, commandComponent, file);
 		
-		return new CustomCommand(values, commandComponent, file, children);
+		var children = parseChildren(context, baseSection, command);
+		
+		for(var child : children)
+			command.addChild(child);
+		
+		command.freeze();
+		
+		return command;
 	}
 	
-	private static CommandSection parseCommandSection(ParseContext baseContext, ConfigSection baseSection) {
-		List<CommandSection> baseChildren = new ArrayList<>();
+	private static CommandSection parseCommandSection(@NonNull ParseContext baseContext, @NonNull ConfigSection baseSection, @NonNull CommandSection parent) {
+		var basePrefixLength = getPrefixLength(baseSection.getName());
+		var baseValues = CustomCommandConfig.deserialize(baseContext, baseSection, basePrefixLength);
+		var baseComponent = CommandComponents.parseCommandComponent(baseContext, baseSection);
+		var base = new CommandSection(parent.root(), parent, baseValues, baseComponent);
 		
 		for(var key : baseSection.getKeys(false)) {
 			if(!baseSection.isSection(key))
 				continue;
 			
-			int prefixLength = getPrefixLength(key);
+			int childPrefixLength = getPrefixLength(key);
 			
-			if(prefixLength == -1)
+			if(childPrefixLength == -1)
 				continue;
 			
-			var childContext = baseContext.withArgumentName(key.substring(prefixLength));
+			var childContext = baseContext.withArgumentName(key.substring(childPrefixLength));
 			var childSection = baseSection.getSection(key);
 			
 			assert childSection != null;
 			
-			var childValues = CustomCommandConfig.deserialize(childContext, childSection, prefixLength);
+			var childValues = CustomCommandConfig.deserialize(childContext, childSection, childPrefixLength);
 			var childComponent = CommandComponents.parseCommandComponent(childContext, childSection);
-			var childChildren = parseChildren(childContext, childSection);
+			var child = new CommandSection(parent.root(), base, childValues, childComponent);
+			var childChildren = parseChildren(childContext, childSection, child);
 			
-			baseChildren.add(new CommandSection(childValues, childComponent, childChildren));
+			for(var childChild : childChildren)
+				child.addChild(childChild);
+			
+			base.addChild(child);
 		}
 		
-		var prefixLength = getPrefixLength(baseSection.getName());
-		var baseValues = CustomCommandConfig.deserialize(baseContext, baseSection, prefixLength);
-		var baseComponent = CommandComponents.parseCommandComponent(baseContext, baseSection);
+		base.freeze();
 		
-		return new CommandSection(baseValues, baseComponent, baseChildren);
+		return base;
 	}
 	
-	private static List<CommandSection> parseChildren(ParseContext context, ConfigSection baseSection) {
+	private static List<CommandSection> parseChildren(ParseContext context, ConfigSection baseSection, @NonNull CommandSection parent) {
 		List<CommandSection> out = new ArrayList<>();
 		
 		for(var key : baseSection.getKeys(false)) {
@@ -78,7 +91,10 @@ public class CustomCommandParser {
 			
 			assert childSection != null;
 			
-			out.add(parseCommandSection(childContext, childSection));
+			if(!childSection.getBoolean("enabled", true))
+				continue;
+			
+			out.add(parseCommandSection(childContext, childSection, parent));
 		}
 		
 		return out;

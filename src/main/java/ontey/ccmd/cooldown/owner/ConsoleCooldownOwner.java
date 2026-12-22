@@ -22,7 +22,7 @@ final class ConsoleCooldownOwner implements CooldownOwner {
 	}
 	
 	@Override
-	public @NonNull Map<String, String> serializeExtraData() {
+	public @NonNull Map<String, Object> serializeExtraData() {
 		return Map.of();
 	}
 	

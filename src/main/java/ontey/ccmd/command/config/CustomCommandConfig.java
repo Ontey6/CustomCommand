@@ -3,18 +3,24 @@ package ontey.ccmd.command.config;
 import lombok.NonNull;
 import ontey.api.config.ConfigSection;
 import ontey.api.serialization.CombinedConfigSerializable;
-import ontey.ccmd.command.CommandSectionLike;
+import ontey.ccmd.command.CommandSection;
 import ontey.ccmd.command.context.ParseContext;
 import ontey.ccmd.cooldown.Cooldown;
 import ontey.ccmd.cooldown.message.CooldownMessage;
+import ontey.ccmd.text.Placeholder;
+import ontey.ccmd.text.PlaceholderFormat;
+import ontey.ccmd.text.PlaceholderReplacer;
 import ontey.ccmd.util.DurationUtil;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 
-/// A command configuration for {@link CommandSectionLike}s.
+import static ontey.ccmd.shared.SharedConstants.config;
+
+/// A command configuration for {@link CommandSection}s.
 ///
 /// @param name The name of the command (section)
 /// @param aliases The aliases, which are alternate names, that can be used instead of the name
@@ -48,7 +54,7 @@ public record CustomCommandConfig(
 		var cooldownDuration = rawCooldownDuration == null ? null : DurationUtil.parseDuration(rawCooldownDuration, "cooldown", context);
 		var rawCooldownMessage = section.getString("cooldown-message");
 		var cooldownMessage = rawCooldownMessage == null ? CooldownMessage.defaultMessage() : CooldownMessage.deserialize(rawCooldownMessage);
-		var cooldown = rawCooldownDuration == null ? Cooldown.ZERO : new Cooldown(cooldownDuration, rawCooldownDuration, cooldownMessage);
+		var cooldown = cooldownDuration == null ? Cooldown.ZERO : new Cooldown(cooldownDuration, rawCooldownDuration, cooldownMessage);
 		boolean enabled = section.getBoolean("enabled", true);
 		
 		return new CustomCommandConfig(name, aliases, description, permission, consoleOnly, cooldown, enabled);
@@ -71,7 +77,7 @@ public record CustomCommandConfig(
 		if(consoleOnly)
 			out.put("console-only", true);
 		
-		if(cooldown != null) {
+		if(cooldown != Cooldown.ZERO) {
 			out.put("cooldown", cooldown.rawDuration());
 			out.put("cooldown-message", cooldown.message().serialize());
 		}

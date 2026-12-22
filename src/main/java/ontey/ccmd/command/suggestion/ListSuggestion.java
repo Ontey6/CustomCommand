@@ -12,7 +12,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 import java.util.Map;
 
-public record ListSuggestion(List<? extends SuggestionEntry> suggestions, boolean dynamic) implements Suggestion {
+public record ListSuggestion(List<? extends SuggestionEntry> suggestions) implements Suggestion {
 	
 	@Override
 	public @NonNull List<? extends @NonNull SuggestionEntry> parseSuggestionList(@Nullable ParseContext a, @Nullable CommandContext<CommandSourceStack> c, @Nullable SuggestionsBuilder d) {
@@ -23,7 +23,6 @@ public record ListSuggestion(List<? extends SuggestionEntry> suggestions, boolea
 	public @NotNull Map<String, Object> serialize() {
 		return Map.of(
 		  "type", "list",
-		  "dynamic", dynamic,
 		  "list", suggestions.stream().map(entry -> {
 			  var tooltip = entry.tooltip();
 			  if(tooltip == null)
@@ -33,7 +32,7 @@ public record ListSuggestion(List<? extends SuggestionEntry> suggestions, boolea
 					 "value", entry.value(),
 					 "tooltip", tooltip
 				  );
-		  })
+		  }).toList()
 		);
 	}
 }

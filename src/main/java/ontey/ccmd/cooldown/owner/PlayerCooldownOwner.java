@@ -19,7 +19,7 @@ record PlayerCooldownOwner(@NonNull UUID uuid, @Nullable String name) implements
 	}
 	
 	@Override
-	public @NonNull Map<String, String> serializeExtraData() {
+	public @NonNull Map<String, Object> serializeExtraData() {
 		return Map.of("uuid", uuid.toString());
 	}
 	

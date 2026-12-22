@@ -2,7 +2,7 @@ package ontey.ccmd.cooldown;
 
 import lombok.NonNull;
 import ontey.api.config.ConfigSection;
-import ontey.ccmd.command.CommandSectionLike;
+import ontey.ccmd.command.CommandSection;
 import ontey.ccmd.command.registry.CustomCommandRegistry;
 import ontey.ccmd.cooldown.execution.CooldownlessExecutionTime;
 import ontey.ccmd.cooldown.execution.ExecutionTime;
@@ -24,7 +24,7 @@ public final class CooldownManager {
 	}
 	
 	public static void saveCooldowns() {
-		saveCooldowns(CustomCommandRegistry.getRegisteredCommands(), cooldownStorage);
+		saveCooldowns(CustomCommandRegistry.getLoadedCommands(), cooldownStorage);
 		cleanupSections(cooldownStorage);
 		try {
 			cooldownStorage.save();
@@ -54,13 +54,13 @@ public final class CooldownManager {
 		}
 	}
 	
-	private static void saveCooldowns(@NonNull List<? extends CommandSectionLike> list, @NonNull ConfigSection currentSection) {
+	private static void saveCooldowns(@NonNull List<? extends CommandSection> list, @NonNull ConfigSection currentSection) {
 		for(var section : list) {
-			var cooldownDuration = section.values().cooldown().duration();
+			var cooldownDuration = section.cooldown().duration();
 			var nextSection = currentSection.createSection(section.name());
 			
 			if(!cooldownDuration.isZero()) {
-				var cooldowns = section.data().getLastExecutionTimes();
+				var cooldowns = section.getLastExecutionTimes();
 				List<Map<String, Object>> serializedList = new ArrayList<>();
 				
 				for(var entry : cooldowns.entrySet()) {
@@ -72,7 +72,7 @@ public final class CooldownManager {
 					
 					var wrapped = executionTime instanceof CooldownlessExecutionTime
 					  ? executionTime
-					  : ExecutionTime.continuing(section.values().cooldown(), executionTime.remaining());
+					  : ExecutionTime.continuing(section.cooldown(), executionTime.remaining());
 					
 					Map<String, Object> map = new HashMap<>(owner.serialize());
 					//noinspection OverrideOnly why even
@@ -89,7 +89,7 @@ public final class CooldownManager {
 	}
 	
 	public static void loadCooldowns() {
-		for(var command : CustomCommandRegistry.getRegisteredCommands()) {
+		for(var command : CustomCommandRegistry.getLoadedCommands()) {
 			var section = cooldownStorage.getSection(command.name());
 			
 			if(section != null)
@@ -97,7 +97,7 @@ public final class CooldownManager {
 		}
 	}
 	
-	private static void loadCooldowns(CommandSectionLike current, ConfigSection currentSection) {
+	private static void loadCooldowns(CommandSection current, ConfigSection currentSection) {
 		for(var child : current.children()) {
 			var nextSection = currentSection.getSection(child.name());
 			
@@ -111,15 +111,19 @@ public final class CooldownManager {
 			return;
 		
 		for(var map : cooldowns) {
-			var owner = CooldownOwner.deserialize((Map<String, Object>) map);
-			var rawExecutionTimeMap = map.get("cooldown");
-			
-			if(!(rawExecutionTimeMap instanceof Map<?, ?> executionTimeMap))
-				throw new IllegalArgumentException("'cooldown' is not a map");
-			
-			var executionTime = ExecutionTime.deserialize(current.values().cooldown(), (Map<String, Object>) executionTimeMap);
-			
-			current.data().setExecutionTime(owner, executionTime);
+			try {
+				var owner = CooldownOwner.deserialize((Map<String, Object>) map);
+				var rawExecutionTimeMap = map.get("cooldown");
+				
+				if(!(rawExecutionTimeMap instanceof Map<?, ?> executionTimeMap))
+					throw new IllegalArgumentException("'cooldown' is not a map");
+				
+				var executionTime = ExecutionTime.deserialize(current.cooldown(), (Map<String, Object>) executionTimeMap);
+				
+				current.setLastExecutionTime(owner, executionTime);
+			} catch(IllegalArgumentException e) {
+				logger.warn("Couldn't deserialize a cooldown in command (section) '{}'", current.shortPath());
+			}
 		}
 	}
 }

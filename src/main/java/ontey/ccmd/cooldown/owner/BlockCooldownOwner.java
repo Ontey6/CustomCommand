@@ -15,12 +15,12 @@ public record BlockCooldownOwner(@NonNull Key worldKey, int x, int y, int z) imp
 	}
 	
 	@Override
-	public @NonNull Map<String, String> serializeExtraData() {
+	public @NonNull Map<String, Object> serializeExtraData() {
 		return Map.of(
 		  "world", worldKey.asString(),
-		  "x", String.valueOf(x),
-		  "y", String.valueOf(y),
-		  "z", String.valueOf(z)
+		  "x", x,
+		  "y", y,
+		  "z", z
 		);
 	}
 	

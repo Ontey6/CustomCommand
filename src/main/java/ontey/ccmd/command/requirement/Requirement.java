@@ -13,9 +13,4 @@ public interface Requirement extends CombinedConfigSerializable {
 	
 	@NonNull
 	Predicate<CommandSourceStack> parseRequirement(@NonNull ParseContext context);
-	
-	/// @return The name of the section/field in the base section that this component is located
-	
-	@NonNull
-	String path();
 }

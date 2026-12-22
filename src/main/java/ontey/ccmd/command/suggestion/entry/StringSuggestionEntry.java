@@ -1,6 +1,5 @@
 package ontey.ccmd.command.suggestion.entry;
 
-import com.mojang.brigadier.LiteralMessage;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import lombok.NonNull;
 import org.jetbrains.annotations.Nullable;
@@ -12,7 +11,7 @@ record StringSuggestionEntry(@NonNull String value, @Nullable String tooltip) im
 	@Override
 	public void suggestIn(@NonNull SuggestionsBuilder builder, @Nullable String input) {
 		if(input == null || value.toLowerCase().startsWith(input))
-			builder.suggest(value, new LiteralMessage(tooltip));
+			builder.suggest(value, tooltipMessage());
 	}
 	
 	@Override

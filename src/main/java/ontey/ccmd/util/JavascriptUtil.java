@@ -22,8 +22,8 @@ import java.util.function.Function;
 
 public final class JavascriptUtil {
 	
-	public static Javascript createBaseJavascript() {
-		var javascript = new Javascript(
+	public static Javascript createPlainJavascript() {
+		return new Javascript(
 		  Context
 			 .newBuilder("js")
 			 .hostClassLoader(JavascriptUtil.class.getClassLoader())
@@ -41,7 +41,10 @@ public final class JavascriptUtil {
 			  [14:34:23 WARN]: To disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.
 			  */
 			 .build());
-		
+	}
+	
+	public static Javascript createBaseJavascript() {
+		var javascript = createPlainJavascript();
 		addBaseToJavascript(javascript);
 		
 		return javascript;
@@ -50,7 +53,7 @@ public final class JavascriptUtil {
 	public static void addBaseToJavascript(Javascript javascript) {
 		javascript
 		  .addVariable("console", Bukkit.getConsoleSender())
-		  .addVariable("playerWithName", (Function<String, Player>) Bukkit::getPlayer)
+		  .addVariable("playerWithName", (Function<String, Player>) Bukkit::getPlayerExact)
 		  .addVariable("playerWithUUID", (Function<String, Player>) uuid -> {
 			  try {
 				  return Bukkit.getPlayer(UUID.fromString(uuid));
@@ -97,7 +100,7 @@ public final class JavascriptUtil {
 		File javascriptDirectory = SharedConstants.dataDirectory.resolve("javascript").toFile();
 		
 		if(!javascriptDirectory.exists()) {
-			javascriptDirectory.mkdir();
+			javascriptDirectory.mkdirs();
 			throw context.newException("Javascript directory not found, creating it");
 		}
 		
@@ -112,6 +115,7 @@ public final class JavascriptUtil {
 			Scanner scanner = new Scanner(file);
 			while(scanner.hasNextLine())
 				sb.append(scanner.nextLine()).append('\n');
+			scanner.close();
 		} catch(FileNotFoundException e) {
 			throw context.newException("Specifies javascript file that doesn't exist", e);
 		}
